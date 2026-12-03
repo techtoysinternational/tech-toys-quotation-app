@@ -3749,7 +3749,10 @@ async function printQuote(id,printOptions={}){
   const afterDisc = quoteAfterDiscount(q);
   const tax = quoteTax(q);
   const total = quoteTotal(q);
-  const onePage = q.items.length <= 10;
+  // Named sections add heading/subtotal rows and often make an otherwise short
+  // quotation taller than one physical sheet. Let those quotations paginate
+  // naturally instead of clipping them inside the fixed one-page wrapper.
+  const onePage = q.items.length <= 10 && !quoteHasSections(q);
 
   const taxRows = q.tax_type==='SGST_CGST'
     ? `<tr><td>SGST @ 9%</td><td>${fmtINR2(afterDisc*0.09)}</td></tr><tr><td>CGST @ 9%</td><td>${fmtINR2(afterDisc*0.09)}</td></tr>`
@@ -5724,7 +5727,7 @@ initOwnerAccess();
 /* Tech Toys Auto Update Fix
    Clears old PWA caches and forces the newest GitHub Pages version to load. */
 (function(){
-  const BUILD_VERSION = '2026-10-21-clean-pdf-export-v19';
+  const BUILD_VERSION = '2026-12-03-sectioned-print-pagination-v20';
   const BUILD_KEY = 'techToys_build_version';
 
   async function clearOldCaches(){
